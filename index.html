@@ -40,10 +40,39 @@
     .label .meta .highlighted { background-color:#000 !important; color:#fff !important; padding:2px 4px; border-radius:3px; font-weight:bold; font-size:18px; }
     .label .meta .highlighted-rule { background-color:#ef4444 !important; color:#fff !important; padding:2px 4px; border-radius:3px; font-weight:bold; font-size:20px; }
 
-    .tab-btn { padding:0.5rem 1rem; font-size:0.875rem; font-weight:500; color:#64748b; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer; border-radius:0.5rem 0.5rem 0 0; white-space:nowrap; }
+    /* Favoritos (tab-btn) */
+    .tab-btn { padding:0.5rem 1rem; font-size:0.875rem; font-weight:500; color:#64748b; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer; border-radius:0.5rem 0.5rem 0 0; white-space:nowrap; display:inline-flex; align-items:center; gap:0.35rem; }
     .tab-btn:hover { color:#334155; background:#f1f5f9; }
     .tab-btn.active { color:#0f172a; border-bottom-color:#0f172a; font-weight:600; }
-    .tab-panel.hidden { display:none; }
+
+    /* Painéis de ferramenta */
+    .tool-panel.hidden { display:none; }
+    #homeView.hidden { display:none; }
+    .hidden { display:none !important; }
+
+    /* Home cards */
+    .home-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:1rem; }
+    .tool-card {
+      background:#fff; border:1px solid #e2e8f0; border-radius:1rem; padding:1.25rem;
+      cursor:pointer; transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+      display:flex; flex-direction:column; gap:.55rem; box-shadow:0 1px 3px rgba(15,23,42,0.04);
+    }
+    .tool-card:hover { border-color:#94a3b8; box-shadow:0 6px 18px rgba(15,23,42,0.08); transform:translateY(-1px); }
+    .tool-card-head { display:flex; align-items:center; justify-content:space-between; }
+    .tool-card-icon { font-size:1.85rem; line-height:1; }
+    .pin-btn {
+      background:none; border:none; font-size:1.25rem; cursor:pointer; color:#cbd5e1;
+      padding:.15rem .3rem; border-radius:.375rem; line-height:1;
+    }
+    .pin-btn:hover { background:#fef3c7; color:#f59e0b; }
+    .pin-btn.pinned { color:#f59e0b; }
+    .tool-card h3 { font-size:1rem; font-weight:600; margin:0; color:#0f172a; }
+    .tool-card p { font-size:.82rem; color:#64748b; margin:0; flex:1; line-height:1.35; }
+    .tool-card-open {
+      align-self:flex-start; padding:.42rem .9rem; font-size:.8rem; font-weight:600;
+      border-radius:.5rem; background:#0f172a; color:#fff; border:none; cursor:pointer; margin-top:.3rem;
+    }
+    .tool-card-open:hover { background:#000; }
 
     .shopee-preview { border:1px solid #e2e8f0; border-radius:10px; padding:6px; background:#fafafa; text-align:center; }
     .shopee-preview img { width:100%; aspect-ratio:2/3; object-fit:contain; background:white; border-radius:6px; }
@@ -75,38 +104,12 @@
     #tab-unificador .uni-spinner { width:14px; height:14px; border:2px solid rgba(47,107,255,.25); border-top-color:var(--uni-accent); border-radius:50%; animation:uni-spin .7s linear infinite; }
     @keyframes uni-spin { to { transform:rotate(360deg); } }
 
-    /* ============================================================
-       IMPRESSÃO — abordagem simplificada:
-       - Todos os modos "app" criam #appPrintContainer
-       - body.printing-labels > *: esconde tudo, exceto #appPrintContainer
-       - Sem dependência de :not() com escapes nem hierarquia de abas
-       ============================================================ */
     @media print {
       * { margin:0; padding:0; box-sizing:border-box; }
-
-      body {
-        background: white !important;
-        display: block !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-
-      /* Base: esconde tudo por padrão (Ctrl+P cai no fallback do container ou fica em branco) */
+      body { background: white !important; display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
       body > * { display: none !important; }
-
-      /* Modo "imprimir no app" (NF-e, Shopee, Volumes): mostra só o container */
       body.printing-labels > #appPrintContainer { display: block !important; }
-
-      /* Container */
-      #appPrintContainer {
-        display: block;
-        margin: 0;
-        padding: 0;
-        background: white;
-      }
-
-      /* Grid de etiquetas NF-e (clonadas) */
+      #appPrintContainer { display: block; margin: 0; padding: 0; background: white; }
       #appPrintContainer .print-grid {
         display: grid !important;
         grid-template-columns: repeat(var(--cols), var(--label-width)) !important;
@@ -116,67 +119,33 @@
         margin: 1cm auto !important;
         padding: 0 !important;
       }
-
-      /* Etiquetas clonadas */
       #appPrintContainer .label {
-        width: var(--label-width) !important;
-        height: var(--label-height) !important;
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 10px !important;
-        padding: 6px !important;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        background: white !important;
-        box-sizing: border-box !important;
+        width: var(--label-width) !important; height: var(--label-height) !important;
+        border: 1px solid #cbd5e1 !important; border-radius: 10px !important;
+        padding: 6px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
+        break-inside: avoid; page-break-inside: avoid;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        overflow: hidden !important; display: flex !important; flex-direction: column !important;
+        justify-content: space-between !important; background: white !important; box-sizing: border-box !important;
       }
-
       #appPrintContainer .label.problem { display: none !important; }
       body.print-errors #appPrintContainer .label.problem { display: flex !important; }
-      body.mask-print-errors #appPrintContainer .label.problem {
-        border: 1px solid #cbd5e1 !important;
-        background-color: white !important;
-      }
-
+      body.mask-print-errors #appPrintContainer .label.problem { border: 1px solid #cbd5e1 !important; background-color: white !important; }
       #appPrintContainer .label .meta .highlighted,
-      #appPrintContainer .label .meta .highlighted-rule {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
+      #appPrintContainer .label .meta .highlighted-rule { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       #appPrintContainer .label-page-break {
-        grid-column: 1 / -1;
-        page-break-after: always;
-        break-after: page;
-        width: 100%;
-        height: 0;
-        margin: 0;
-        padding: 0;
-        border: none;
-        visibility: hidden;
+        grid-column: 1 / -1; page-break-after: always; break-after: page;
+        width: 100%; height: 0; margin: 0; padding: 0; border: none; visibility: hidden;
       }
-
-      /* Imagens Shopee/Volumes (são filhas diretas do container) */
       #appPrintContainer > img {
-        width: var(--app-print-w) !important;
-        height: var(--app-print-h) !important;
-        display: block !important;
-        object-fit: fill !important;
-        page-break-after: always !important;
-        break-after: page !important;
+        width: var(--app-print-w) !important; height: var(--app-print-h) !important;
+        display: block !important; object-fit: fill !important;
+        page-break-after: always !important; break-after: page !important;
       }
-
       .tab-btn { display: none !important; }
       nav[role="tablist"] { display: none !important; }
     }
 
-    /* Modais / preview / etc. (inalterados) */
     #printPreviewModal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:100; overflow:auto; }
     #printPreviewContent { width:21cm; min-height:29.7cm; margin:20px auto; padding:1cm; background:white; box-shadow:0 0 20px rgba(0,0,0,0.3); border-radius:5px; }
     .print-preview-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding:15px; border-bottom:1px solid #e2e8f0; background:white; position:sticky; top:0; z-index:10; }
@@ -236,13 +205,13 @@
   <header id="toolbar" class="sticky top-0 z-10 bg-white/80 backdrop-blur border-b border-slate-200">
     <div class="max-w-6xl mx-auto p-4">
       <div class="flex items-center gap-3">
-        <div class="text-xl font-bold">🖨 Automatizador de Etiquetas</div>
-        <span id="sizeBadge" class="size-badge">6×4 cm</span>
+        <button id="homeBtn" class="text-xl font-bold hover:text-blue-600 transition-colors" title="Voltar ao início">🖨 Automatizador de Etiquetas</button>
+        <span id="sizeBadge" class="size-badge" style="display:none">6×4 cm</span>
         <span id="shopeeSizeBadge" class="size-badge" style="display:none">100×150 mm</span>
         <span id="volSizeBadge" class="size-badge" style="display:none">100×150 mm</span>
         <span id="uniSizeBadge" class="size-badge" style="display:none">100×150 mm</span>
         <div class="ml-auto flex items-center gap-2">
-          <div id="nfeActions" class="flex items-center gap-2">
+          <div id="nfeActions" class="flex items-center gap-2" style="display:none">
             <button id="cnfPrint" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100">Configurações</button>
             <button id="btnPreview" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100">Visualizar Impressão</button>
             <button id="btnMainNfe" class="px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-black">Imprimir</button>
@@ -263,18 +232,27 @@
           </div>
         </div>
       </div>
-      <nav class="flex gap-1 mt-3 -mb-px overflow-x-auto" role="tablist">
-        <button class="tab-btn active" data-tab="nfe" role="tab">📄 Notas Fiscais (XML)</button>
-        <button class="tab-btn" data-tab="shopee" role="tab">🛍️ Etiquetas Shopee (PDF)</button>
-        <button class="tab-btn" data-tab="volumes" role="tab">📦 Volumes Full (PDF)</button>
-        <button class="tab-btn" data-tab="unificador" role="tab">🔗 Unificador de Etiquetas (PDF)</button>
+      <nav id="favoritesBar" class="flex gap-1 mt-3 -mb-px overflow-x-auto" role="tablist" aria-label="Favoritos">
+        <!-- renderizado via JS -->
       </nav>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto p-4 space-y-6">
 
-    <div id="tab-nfe" class="tab-panel space-y-6">
+    <!-- ============ HOME ============ -->
+    <div id="homeView" class="space-y-6">
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h1 class="text-2xl font-bold mb-1">Bem-vindo 👋</h1>
+        <p class="text-slate-600 text-sm">Escolha uma ferramenta abaixo para começar. Clique no <b>★</b> de um card para fixá‑lo na barra de favoritos do topo e acessá‑lo rapidamente depois.</p>
+      </section>
+      <section>
+        <div id="homeCards" class="home-grid"></div>
+      </section>
+    </div>
+
+    <!-- ============ NF-e ============ -->
+    <div id="tab-nfe" class="tool-panel hidden space-y-6">
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
         <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
           <div>
@@ -291,7 +269,7 @@
         <div id="drop" class="mt-2 flex items-center justify-center w-full">
           <label for="xmlInput" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors">
             <div class="flex flex-col items-center justify-center pt-5 pb-6">
-              <svg class="w-8 h-8 mb-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v9"></path></svg>
+              <svg class="w-8 h-8 mb-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v9"></path></svg>
               <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Clique para carregar</span> ou arraste e solte</p>
               <p id="file-name" class="text-xs text-gray-500">Nenhum arquivo selecionado</p>
             </div>
@@ -343,7 +321,8 @@
       </section>
     </div>
 
-    <div id="tab-shopee" class="tab-panel hidden space-y-6">
+    <!-- ============ SHOPEE ============ -->
+    <div id="tab-shopee" class="tool-panel hidden space-y-6">
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
         <h2 class="text-lg font-semibold">Preparador de Etiquetas Shopee</h2>
         <p class="text-sm text-slate-600 mt-1">Converta o PDF de etiquetas Shopee em etiquetas <b>10 × 15 cm</b> prontas para a <b>Tomate MDK-2074A</b>.</p>
@@ -358,7 +337,8 @@
       </section>
     </div>
 
-    <div id="tab-volumes" class="tab-panel hidden space-y-6">
+    <!-- ============ VOLUMES ============ -->
+    <div id="tab-volumes" class="tool-panel hidden space-y-6">
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
         <h2 class="text-lg font-semibold">Etiquetas de Volume (Full)</h2>
         <p class="text-sm text-slate-600 mt-1">Converte o PDF de etiquetas dos volumes do Full em etiquetas térmicas individuais.</p>
@@ -373,7 +353,8 @@
       </section>
     </div>
 
-    <div id="tab-unificador" class="tab-panel hidden">
+    <!-- ============ UNIFICADOR ============ -->
+    <div id="tab-unificador" class="tool-panel hidden">
       <section class="uni-card">
         <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px">
           <div style="flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#2f6bff;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px">NF</div>
@@ -396,6 +377,7 @@
     </div>
   </main>
 
+  <!-- Modais -->
   <div id="printPreviewModal">
     <div class="print-preview-header">
       <h2 class="text-xl font-bold">Visualização de Impressão</h2>
@@ -746,10 +728,38 @@
   </div>
 
   <script>
+/* ============================================================
+   REGISTRO DE FERRAMENTAS
+   ============================================================ */
+const TOOLS = {
+  nfe: {
+    id: 'nfe', icon: '📄', title: 'Notas Fiscais (XML)',
+    desc: 'Carregue XMLs de NF-e e gere etiquetas de produtos para impressão em folha A4 ou PDF.',
+    badgeId: 'sizeBadge', actionsId: 'nfeActions'
+  },
+  shopee: {
+    id: 'shopee', icon: '🛍️', title: 'Etiquetas Shopee (PDF)',
+    desc: 'Converta o PDF de etiquetas Shopee em etiquetas térmicas 10 × 15 cm para a Tomate MDK-2074A.',
+    badgeId: 'shopeeSizeBadge', actionsId: 'shopeeActions'
+  },
+  volumes: {
+    id: 'volumes', icon: '📦', title: 'Volumes Full (PDF)',
+    desc: 'Converta o PDF de etiquetas de volumes do Full em etiquetas térmicas individuais.',
+    badgeId: 'volSizeBadge', actionsId: 'volActions'
+  },
+  unificador: {
+    id: 'unificador', icon: '🔗', title: 'Unificador de Etiquetas (PDF)',
+    desc: 'Junte etiqueta + DANFE de cada venda em uma única página para impressão.',
+    badgeId: 'uniSizeBadge', actionsId: 'uniActions'
+  }
+};
+
 const OUTPUT_LABELS = { app:'Imprimir', download:'Baixar PDF', blank:'Imprimir (nova janela)' };
 
 const state = {
   labels: [], availableDates: [],
+  currentTool: null,
+  pinnedTools: [],
   dateFilter: { startDate:null, endDate:null, startTime:"00:00", endTime:"23:59" },
   cfg: {
     logo:"", density:60, fields:["xProd","qCom","uCom","nNF"],
@@ -761,6 +771,12 @@ const state = {
     unit:"cm", orientation:"portrait", outputMode:"app"
   }
 };
+
+/* Estados das outras ferramentas (mantidos) */
+const shopeeState = { cfg: { outputMode: 'blank', w: 100, h: 150 }, items: [] };
+const volState    = { cfg: { outputMode: 'blank', w: 100, h: 150, layout: '3x1' }, items: [] };
+let uniOutputMode = 'download';
+const inited = { volumes: false, unificador: false };
 
 const $ = (sel)=>document.querySelector(sel);
 const $$ = (sel)=>Array.from(document.querySelectorAll(sel));
@@ -867,7 +883,7 @@ function sortLabels(labels){
 
 function escapeRegex(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 function hexToRgb(hex){
-  const m=hex.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
+  const m=hex.match(/^#?([a-f\d]{2})([a-fd]{2})([a-f\d]{2})$/i);
   if(m)return[parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16)];
   return[0,0,0];
 }
@@ -1026,49 +1042,40 @@ async function generateLabelsPDFBlob(){
   return doc.output('blob');
 }
 
-/* ============ appPrintContainer helper (compartilhado) ============ */
+/* ============ appPrintContainer helper ============ */
 function cleanupAppPrintContainer() {
   document.body.classList.remove('printing-labels', 'print-errors', 'mask-print-errors');
   const el = document.getElementById('appPrintContainer');
   if (el) el.remove();
 }
-
 function installAppPrintCleanup() {
   const cleanup = () => cleanupAppPrintContainer();
   window.addEventListener('afterprint', cleanup, { once: true });
   setTimeout(cleanup, 60000);
 }
 
-/* ============ NF-e: IMPRIMIR DA PÁGINA (via appPrintContainer) ============ */
 function handlePrintNfeFromApp() {
   const originalLabels = document.querySelectorAll('#labels > *');
   if (!originalLabels.length) { alert('Nenhuma etiqueta para imprimir.'); return; }
-
   const { wCm, hCm } = getLabelSizeCm(state.cfg);
   const W = cmToCss(wCm), H = cmToCss(hCm);
   const cols = state.cfg.colsPerPage || 3;
-
   const container = document.createElement('div');
   container.id = 'appPrintContainer';
   container.style.cssText = `--label-width:${W};--label-height:${H};--cols:${cols};--gap:0.35cm;`;
-
   const grid = document.createElement('div');
   grid.className = 'print-grid';
-
   originalLabels.forEach(el => grid.appendChild(el.cloneNode(true)));
   container.appendChild(grid);
   document.body.appendChild(container);
-
   document.body.classList.remove('print-errors', 'mask-print-errors', 'printing-labels');
   document.body.classList.add('printing-labels');
   if (state.cfg.printErrors) document.body.classList.add('print-errors');
   if (state.cfg.printErrors && state.cfg.maskPrintErrors) document.body.classList.add('mask-print-errors');
-
   installAppPrintCleanup();
   window.print();
 }
 
-/* ============ NF-e: BAIXAR PDF ============ */
 async function handleDownloadNfePdf(){
   try{
     const blob=await generateLabelsPDFBlob();
@@ -1083,7 +1090,6 @@ async function handleDownloadNfePdf(){
   }
 }
 
-/* ============ NF-e: NOVA JANELA ============ */
 async function handlePrintNfeViaBlank(){
   try{
     const blob=await generateLabelsPDFBlob();
@@ -1270,7 +1276,7 @@ function renderPrintPreview(){
   const pm=$('#previewLabels');pm.innerHTML='';
   const src=$('#labels').children;
   const{wCm,hCm}=getLabelSizeCm(state.cfg);
-  const W=cmToCss(wCm),H=cmToCss(hCm);
+  const W=cmToCss(wCm);
   pm.style.display='grid';
   pm.style.gridTemplateColumns=`repeat(${state.cfg.colsPerPage}, ${W})`;
   pm.style.gap='0.35cm';
@@ -1452,10 +1458,169 @@ async function restoreBackupFromFolder(){
   }catch(e){alert('Falha: '+e.message);}
 }
 
+/* ============ BADGES / BOTÕES DAS OUTRAS FERRAMENTAS ============ */
 function updateShopeeBadge(){const b=document.getElementById('shopeeSizeBadge');if(!b)return;const w=document.getElementById('shopeeW')?.value||100;const h=document.getElementById('shopeeH')?.value||150;b.textContent=`${w}×${h} mm`;}
 function updateVolBadge(){const b=document.getElementById('volSizeBadge');if(!b)return;const w=document.getElementById('volW')?.value||100;const h=document.getElementById('volH')?.value||150;b.textContent=`${w}×${h} mm`;}
 function updateUniBadge(){const b=document.getElementById('uniSizeBadge');if(!b)return;const w=document.getElementById('uniW')?.value||100;const h=document.getElementById('uniH')?.value||150;b.textContent=`${w}×${h} mm`;}
 
+function updateShopeeMainButton(){
+  const btn=document.getElementById('shopeeMain');
+  if(!btn)return;
+  btn.textContent=OUTPUT_LABELS[shopeeState.cfg.outputMode]||'Imprimir';
+}
+function updateVolMainButton(){
+  const btn=document.getElementById('volMain');
+  if(!btn)return;
+  btn.textContent=OUTPUT_LABELS[volState.cfg.outputMode]||'Imprimir';
+}
+function saveUniCfg(){
+  try{
+    const cfg={
+      outputMode: uniOutputMode,
+      keepSecond: document.getElementById('uniKeepSecond')?.checked ?? true,
+      w: document.getElementById('uniW')?.value ?? 100,
+      h: document.getElementById('uniH')?.value ?? 150
+    };
+    localStorage.setItem('mag_uni_cfg', JSON.stringify(cfg));
+  }catch(e){}
+}
+
+/* ============ NAVEGAÇÃO (Home / Favoritos) ============ */
+function savePinnedTools(){
+  try{ localStorage.setItem('mag_pinned_tools', JSON.stringify(state.pinnedTools)); }catch(e){}
+}
+function loadPinnedTools(){
+  try{
+    const s=localStorage.getItem('mag_pinned_tools');
+    if(s){
+      const arr=JSON.parse(s);
+      if(Array.isArray(arr)) state.pinnedTools=arr.filter(id=>TOOLS[id]);
+    }
+  }catch(e){ state.pinnedTools=[]; }
+}
+function togglePin(toolId){
+  const idx=state.pinnedTools.indexOf(toolId);
+  if(idx>=0) state.pinnedTools.splice(idx,1);
+  else state.pinnedTools.push(toolId);
+  savePinnedTools();
+  renderFavoritesBar();
+  renderHomeCards();
+}
+function renderFavoritesBar(){
+  const bar=document.getElementById('favoritesBar');
+  if(!bar)return;
+  bar.innerHTML='';
+
+  // Home
+  const homeBtn=document.createElement('button');
+  homeBtn.type='button';
+  homeBtn.className='tab-btn'+(state.currentTool===null?' active':'');
+  homeBtn.dataset.nav='home';
+  homeBtn.textContent='🏠 Início';
+  homeBtn.addEventListener('click',goHome);
+  bar.appendChild(homeBtn);
+
+  // Pinned tools
+  state.pinnedTools.forEach(toolId=>{
+    const t=TOOLS[toolId]; if(!t)return;
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='tab-btn'+(state.currentTool===toolId?' active':'');
+    btn.dataset.nav=toolId;
+    btn.textContent=t.icon+' '+t.title;
+    btn.addEventListener('click',()=>openTool(toolId));
+    bar.appendChild(btn);
+  });
+}
+
+function renderHomeCards(){
+  const grid=document.getElementById('homeCards');
+  if(!grid)return;
+  grid.innerHTML='';
+  Object.values(TOOLS).forEach(t=>{
+    const card=document.createElement('div');
+    card.className='tool-card';
+    card.dataset.tool=t.id;
+    const pinned=state.pinnedTools.includes(t.id);
+    card.innerHTML=`
+      <div class="tool-card-head">
+        <div class="tool-card-icon">${t.icon}</div>
+        <button type="button" class="pin-btn${pinned?' pinned':''}" data-pin="${t.id}" title="${pinned?'Remover dos favoritos':'Fixar nos favoritos'}">${pinned?'★':'☆'}</button>
+      </div>
+      <h3>${t.title}</h3>
+      <p>${t.desc}</p>
+      <button type="button" class="tool-card-open">Abrir</button>
+    `;
+    card.addEventListener('click',(e)=>{
+      if(e.target.closest('[data-pin]')){
+        e.stopPropagation();
+        togglePin(t.id);
+        return;
+      }
+      openTool(t.id);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function setAllActionsHidden(){
+  Object.values(TOOLS).forEach(t=>{
+    const el=document.getElementById(t.actionsId);
+    if(el) el.style.display='none';
+  });
+  ['sizeBadge','shopeeSizeBadge','volSizeBadge','uniSizeBadge'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.style.display='none';
+  });
+}
+
+function openTool(toolId){
+  if(!TOOLS[toolId])return;
+  state.currentTool=toolId;
+
+  // Esconde home, mostra painel
+  document.getElementById('homeView').classList.add('hidden');
+  Object.keys(TOOLS).forEach(id=>{
+    const panel=document.getElementById('tab-'+id);
+    if(panel) panel.classList.toggle('hidden', id!==toolId);
+  });
+
+  // Ações no header
+  setAllActionsHidden();
+  const actionsEl=document.getElementById(TOOLS[toolId].actionsId);
+  if(actionsEl) actionsEl.style.display='';
+  const badgeEl=document.getElementById(TOOLS[toolId].badgeId);
+  if(badgeEl) badgeEl.style.display='';
+
+  // Favoritos ativos
+  renderFavoritesBar();
+
+  // Lazy init
+  if(toolId==='volumes' && !inited.volumes){
+    inited.volumes=true;
+  }
+  if(toolId==='unificador' && !inited.unificador){
+    inited.unificador=true;
+  }
+
+  // Rola pro topo
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome(){
+  state.currentTool=null;
+  document.getElementById('homeView').classList.remove('hidden');
+  Object.keys(TOOLS).forEach(id=>{
+    const panel=document.getElementById('tab-'+id);
+    if(panel) panel.classList.add('hidden');
+  });
+  setAllActionsHidden();
+  renderFavoritesBar();
+  renderHomeCards();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============ MODAIS SIMPLES ============ */
 function setupSimpleCfgModal({modalId,openBtnId,cancelBtnId,saveBtnId,readFn,applyFn,onSave}){
   const modal=document.getElementById(modalId);
   const openBtn=document.getElementById(openBtnId);
@@ -1473,7 +1638,9 @@ function setupSimpleCfgModal({modalId,openBtnId,cancelBtnId,saveBtnId,readFn,app
   });
 }
 
+/* ============ BOOT ============ */
 document.addEventListener('DOMContentLoaded',()=>{
+  // Config NF-e
   const saved=localStorage.getItem('mag_labels_cfg');
   if(saved){
     const s=JSON.parse(saved);Object.assign(state.cfg,s);
@@ -1496,12 +1663,39 @@ document.addEventListener('DOMContentLoaded',()=>{
     applyOrientation();
   }
 
+  // Config outras ferramentas
+  try{const s=localStorage.getItem('mag_shopee_cfg');if(s)Object.assign(shopeeState.cfg,JSON.parse(s));}catch(e){}
+  try{const s=localStorage.getItem('mag_vol_cfg');if(s)Object.assign(volState.cfg,JSON.parse(s));}catch(e){}
+  try{
+    const s=localStorage.getItem('mag_uni_cfg');
+    if(s){
+      const cfg=JSON.parse(s);
+      uniOutputMode=cfg.outputMode||'download';
+      const wEl=document.getElementById('uniW');if(wEl&&cfg.w!==undefined)wEl.value=cfg.w;
+      const hEl=document.getElementById('uniH');if(hEl&&cfg.h!==undefined)hEl.value=cfg.h;
+      const ksEl=document.getElementById('uniKeepSecond');if(ksEl&&cfg.keepSecond!==undefined)ksEl.checked=cfg.keepSecond;
+    }
+  }catch(e){}
+
+  // Aplica selects dos modais
+  const shoCfgEl=document.getElementById('shopeeOutputMode');if(shoCfgEl)shoCfgEl.value=shopeeState.cfg.outputMode||'blank';
+  const volCfgEl=document.getElementById('volOutputMode');if(volCfgEl)volCfgEl.value=volState.cfg.outputMode||'blank';
+  const uniCfgEl=document.getElementById('uniOutputMode');if(uniCfgEl)uniCfgEl.value=uniOutputMode||'download';
+
+  // Favoritos
+  loadPinnedTools();
+
+  // Navegação
+  $('#homeBtn').addEventListener('click',goHome);
+
+  // NF-e: file input / drop
   $('#btnSelect').addEventListener('click',()=>$('#xmlInput').click());
   $('#xmlInput').addEventListener('change',e=>{const f=e.target.files;if(f&&f.length)handleFiles(f);});
   const drop=document.getElementById('drop');
   ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('ring','ring-2','ring-slate-300');}));
   ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('ring','ring-2','ring-slate-300');}));
   drop.addEventListener('drop',e=>{e.preventDefault();const dt=e.dataTransfer;if(dt&&dt.files&&dt.files.length)handleFiles(dt.files);});
+
   $('#btnClear').addEventListener('click',()=>{state.labels=[];state.availableDates=[];render();$('#file-name').textContent='Nenhum arquivo selecionado';updateDateFilters();});
   $('#btnMainNfe').addEventListener('click',handleNfeMainClick);
   updateNfeMainButton();
@@ -1511,6 +1705,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('#applyDateFilter').addEventListener('click',applyDateFilter);
   $('#clearDateFilter').addEventListener('click',clearDateFilter);
 
+  // Config NF-e: listeners
   $('#cfgRuleCondition').addEventListener('change',function(){$('#customRuleConfig').classList.toggle('hidden',this.value!=='custom');});
   $('#cfgOrientation').addEventListener('change',function(){
     const o=this.value;let w=parseFloat($('#cfgLabelWidth').value)||6;let h=parseFloat($('#cfgLabelHeight').value)||4;
@@ -1535,8 +1730,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     const u=$('#cfgUnit').value;
     const w=parseFloat($('#cfgLabelWidth').value)||0;
     const h=parseFloat($('#cfgLabelHeight').value)||0;
-    const c=parseInt($('#cfgColsPerPage').value)||1;
-    const r=parseInt($('#cfgRowsPerPage').value)||0;
     const gap=0.35;
     const{wCm,hCm}=getLabelSizeCm({labelWidth:w,labelHeight:h,unit:u});
     if(wCm<=0||hCm<=0){el.textContent='';return;}
@@ -1544,6 +1737,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const mr=Math.max(1,Math.floor((PRINT_AREA_CM.height+gap)/(hCm+gap)));
     el.textContent=`Tamanho real: ${roundTo(wCm,2)}×${roundTo(hCm,2)} cm — cabem até ${mc} coluna(s) e ${mr} linha(s) por folha A4.`;
   }
+
   function openCfg(){
     $('#cfgOutputMode').value=state.cfg.outputMode||'app';
     $('#cfgLogo').value=state.cfg.logo||'';
@@ -1609,13 +1803,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('#closeXmlExample').addEventListener('click',()=>{$('#xmlExampleModal').style.display='none';});
   window.addEventListener('click',e=>{
     if(e.target===$('#xmlExampleModal'))$('#xmlExampleModal').style.display='none';
-    if(e.target===$('#cfgModal')||e.target.classList.contains('modal-backdrop'))closeCfg();
   });
   $('#cfgModal').addEventListener('click',e=>{if(e.target.classList.contains('modal-backdrop'))closeCfg();});
   $('#createOfflineCopy').addEventListener('click',createOfflineCopy);
   $('#backupSettings').addEventListener('click',saveBackupToFolder);
   $('#restoreBackup').addEventListener('click',restoreBackupFromFolder);
 
+  // Modais simples
   setupSimpleCfgModal({
     modalId:'shopeeCfgModal',openBtnId:'shopeeCfg',cancelBtnId:'shopeeCfgCancel',saveBtnId:'shopeeCfgSave',
     readFn:()=>({w:document.getElementById('shopeeW').value,h:document.getElementById('shopeeH').value,outputMode:document.getElementById('shopeeOutputMode').value}),
@@ -1635,14 +1829,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     onSave:()=>{uniOutputMode=document.getElementById('uniOutputMode').value||'download';saveUniCfg();updateUniBadge();}
   });
 
-  try{const s=localStorage.getItem('mag_shopee_cfg');if(s)Object.assign(shopeeState.cfg,JSON.parse(s));}catch(e){}
-  try{const s=localStorage.getItem('mag_vol_cfg');if(s)Object.assign(volState.cfg,JSON.parse(s));}catch(e){}
-  const shoCfgEl=document.getElementById('shopeeOutputMode');if(shoCfgEl)shoCfgEl.value=shopeeState.cfg.outputMode||'blank';
-  const volCfgEl=document.getElementById('volOutputMode');if(volCfgEl)volCfgEl.value=volState.cfg.outputMode||'blank';
-  const uniCfgEl=document.getElementById('uniOutputMode');if(uniCfgEl)uniCfgEl.value=uniOutputMode||'download';
-
   updateNfeMainButton();updateShopeeBadge();updateVolBadge();updateUniBadge();updateShopeeMainButton();updateVolMainButton();
+
+  // Inicializa home
   render();
+  renderHomeCards();
+  renderFavoritesBar();
+  goHome();
 });
 
 if('serviceWorker'in navigator){
@@ -1651,738 +1844,6 @@ if('serviceWorker'in navigator){
       .then(r=>console.log('SW registrado:',r.scope))
       .catch(e=>console.log('SW falhou:',e));
   });
-}
-
-(function initTabs(){
-  const tabs=document.querySelectorAll('.tab-btn');
-  const panels=document.querySelectorAll('.tab-panel');
-  const nfeActions=document.getElementById('nfeActions');
-  const shopeeActions=document.getElementById('shopeeActions');
-  const volActions=document.getElementById('volActions');
-  const uniActions=document.getElementById('uniActions');
-  const nfeBadge=document.getElementById('sizeBadge');
-  const shopeeBadge=document.getElementById('shopeeSizeBadge');
-  const volBadge=document.getElementById('volSizeBadge');
-  const uniBadge=document.getElementById('uniSizeBadge');
-  const inited={unificador:false,volumes:false};
-  function switchTab(name){
-    document.querySelectorAll('.config-modal.active').forEach(m=>m.classList.remove('active'));
-    tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
-    panels.forEach(p=>p.classList.toggle('hidden',p.id!=='tab-'+name));
-    if(nfeActions)nfeActions.style.display=(name==='nfe')?'':'none';
-    if(shopeeActions)shopeeActions.style.display=(name==='shopee')?'':'none';
-    if(volActions)volActions.style.display=(name==='volumes')?'':'none';
-    if(uniActions)uniActions.style.display=(name==='unificador')?'':'none';
-    if(nfeBadge)nfeBadge.style.display=(name==='nfe')?'':'none';
-    if(shopeeBadge)shopeeBadge.style.display=(name==='shopee')?'':'none';
-    if(volBadge)volBadge.style.display=(name==='volumes')?'':'none';
-    if(uniBadge)uniBadge.style.display=(name==='unificador')?'':'none';
-    if(name==='unificador'&&!inited.unificador){inited.unificador=true;if(typeof window.ensureUnificadorLibs==='function')window.ensureUnificadorLibs();}
-    if(name==='volumes'&&!inited.volumes){inited.volumes=true;if(typeof window.ensureVolumesLibs==='function')window.ensureVolumesLibs();}
-  }
-  tabs.forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-  switchTab('nfe');
-})();
-
-/* ============ SHOPEE ============ */
-const shopeeState={selected:null,pages:[],pdfjsModule:null,cfg:{outputMode:'blank'}};
-const $shopee=id=>document.getElementById(id);
-async function loadPdfJsModule(){
-  if(shopeeState.pdfjsModule)return shopeeState.pdfjsModule;
-  const pdfjs=await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
-  shopeeState.pdfjsModule=pdfjs;return pdfjs;
-}
-function shopeeSelectFile(f){
-  if(!f||f.type!=='application/pdf'){$shopee('shopeeStatus').textContent='Selecione um PDF.';return;}
-  shopeeState.selected=f;shopeeState.pages=[];
-  updateShopeeMainButton();
-  $shopee('shopeePreviews').innerHTML='';
-  $shopee('shopeeStatus').textContent=`PDF selecionado: ${f.name} — preparando etiquetas…`;
-  shopeePrepare();
-}
-function shopeeCropBox(c,x,y,cols,rows){return{x:Math.floor(c.width*x/cols),y:Math.floor(c.height*y/rows),w:Math.floor(c.width*(x+1)/cols)-Math.floor(c.width*x/cols),h:Math.floor(c.height*(y+1)/rows)-Math.floor(c.height*y/rows)};}
-function shopeeTrimWhite(src,b){
-  const ctx=src.getContext('2d');const d=ctx.getImageData(b.x,b.y,b.w,b.h).data;
-  let minX=b.w,minY=b.h,maxX=-1,maxY=-1,ink=0;
-  for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){const k=(y*b.w+x)*4,v=(d[k]+d[k+1]+d[k+2])/3;if(v<245){ink++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}}
-  const ratio=ink/(b.w*b.h);if(maxX<0)return null;
-  const pad=Math.max(4,Math.round(Math.min(b.w,b.h)*0.012));
-  minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(b.w-1,maxX+pad);maxY=Math.min(b.h-1,maxY+pad);
-  const out=document.createElement('canvas');out.width=maxX-minX+1;out.height=maxY-minY+1;
-  out.getContext('2d').drawImage(src,b.x+minX,b.y+minY,out.width,out.height,0,0,out.width,out.height);
-  return{canvas:out,ink:ratio};
-}
-function shopeeDetectGrid(canvas){
-  const tests=[{cols:2,rows:2},{cols:1,rows:2},{cols:2,rows:1},{cols:1,rows:1}];
-  let best=tests[0],score=-1;
-  for(const t of tests){
-    let s=0;
-    for(let r=0;r<t.rows;r++)for(let c=0;c<t.cols;c++){
-      const b=shopeeCropBox(canvas,c,r,t.cols,t.rows);
-      const q=shopeeTrimWhite(canvas,b);
-      s+=q?Math.min(q.ink,0.2):0;
-    }
-    if(s>score){score=s;best=t;}
-  }
-  return best;
-}
-async function shopeePrepare(){
-  if(!shopeeState.selected)return;
-  $shopee('shopeeStatus').textContent='Lendo o PDF e identificando as etiquetas…';
-  try{
-    const pdfjs=await loadPdfJsModule();
-    const data=await shopeeState.selected.arrayBuffer();
-    const pdf=await pdfjs.getDocument({data}).promise;
-    const rendered=[];
-    for(let i=1;i<=pdf.numPages;i++){
-      const p=await pdf.getPage(i);const vp=p.getViewport({scale:2.5});
-      const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
-      await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-      rendered.push(c);
-    }
-    const crops=[];
-    for(const canvas of rendered){
-      const d=shopeeDetectGrid(canvas);
-      for(let r=0;r<d.rows;r++)for(let c=0;c<d.cols;c++){
-        const b=shopeeCropBox(canvas,c,r,d.cols,d.rows);
-        const crop=shopeeTrimWhite(canvas,b);
-        if(crop&&crop.ink>0.012)crops.push(crop.canvas);
-      }
-    }
-    if(!crops.length)throw new Error('Não encontrei áreas de etiqueta.');
-    const pv=$shopee('shopeePreviews');pv.innerHTML='';
-    crops.forEach((c,i)=>{
-      const div=document.createElement('div');div.className='shopee-preview';
-      div.innerHTML=`<img src="${c.toDataURL('image/png')}" alt="Etiqueta ${i+1}"><div class="cap">Etiqueta ${i+1}</div>`;
-      pv.appendChild(div);
-    });
-    shopeeState.pages=crops;
-    $shopee('shopeeStatus').textContent=`Pronto: ${crops.length} etiqueta(s).`;
-    updateShopeeMainButton();
-  }catch(e){console.error(e);$shopee('shopeeStatus').textContent='Erro: '+e.message;}
-}
-function getShopeeOutputMode(){return shopeeState.cfg.outputMode||'blank';}
-function updateShopeeMainButton(){
-  const btn=document.getElementById('shopeeMain');if(!btn)return;
-  btn.textContent=OUTPUT_LABELS[getShopeeOutputMode()]||'Imprimir';
-  btn.disabled=shopeeState.pages.length===0;
-}
-function handleShopeeMainClick(){
-  const mode=getShopeeOutputMode();
-  if(mode==='download')return shopeeDownload();
-  if(mode==='app')return shopeePrintFromApp();
-  return shopeePrint();
-}
-function shopeePrint(){
-  const w=Number($shopee('shopeeW').value);const h=Number($shopee('shopeeH').value);
-  const win=window.open('','_blank');
-  if(!win){alert('Permita pop-ups.');return;}
-  win.document.write(`<html><head><title>Etiquetas Shopee</title>
-    <style>@page{size:${w}mm ${h}mm;margin:0}html,body{margin:0;padding:0}
-    img{width:${w}mm;height:${h}mm;display:block;object-fit:fill;page-break-after:always}</style>
-    </head><body></body></html>`);
-  shopeeState.pages.forEach(c=>{
-    const im=win.document.createElement('img');im.src=c.toDataURL('image/png');win.document.body.appendChild(im);
-  });
-  win.document.close();win.focus();
-  setTimeout(()=>win.print(),500);
-}
-function shopeePrintFromApp(){
-  if(!shopeeState.pages.length)return;
-  const w=Number($shopee('shopeeW').value);
-  const h=Number($shopee('shopeeH').value);
-  const container=document.createElement('div');
-  container.id='appPrintContainer';
-  container.style.cssText=`--app-print-w:${w}mm;--app-print-h:${h}mm;`;
-  const style=document.createElement('style');
-  style.textContent=`@media print{@page{size:${w}mm ${h}mm;margin:0;}}`;
-  container.appendChild(style);
-  shopeeState.pages.forEach(c=>{
-    const img=document.createElement('img');img.src=c.toDataURL('image/png');container.appendChild(img);
-  });
-  document.body.appendChild(container);
-  document.body.classList.remove('print-errors','mask-print-errors','printing-labels');
-  document.body.classList.add('printing-labels');
-  installAppPrintCleanup();
-  window.print();
-}
-function shopeeDownload(){
-  if(typeof window.jspdf==='undefined'){alert('jsPDF carregando.');return;}
-  const{jsPDF}=window.jspdf;
-  const w=Number($shopee('shopeeW').value);const h=Number($shopee('shopeeH').value);
-  const o=h>=w?'portrait':'landscape';
-  const doc=new jsPDF({orientation:o,unit:'mm',format:[w,h],compress:true});
-  shopeeState.pages.forEach((c,i)=>{
-    if(i)doc.addPage([w,h],o);
-    doc.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',0,0,w,h);
-  });
-  doc.save('etiquetas_shopee_10x15.pdf');
-}
-function shopeeClear(){
-  shopeeState.selected=null;shopeeState.pages=[];
-  $shopee('shopeePreviews').innerHTML='';
-  $shopee('shopeeFile').value='';
-  updateShopeeMainButton();
-  $shopee('shopeeStatus').textContent='Nenhum PDF selecionado.';
-}
-(function initShopee(){
-  const drop=$shopee('shopeeDrop'),file=$shopee('shopeeFile');
-  if(!drop||!file)return;
-  drop.addEventListener('click',()=>file.click());
-  file.addEventListener('change',()=>file.files[0]&&shopeeSelectFile(file.files[0]));
-  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('bg-slate-200');}));
-  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('bg-slate-200');}));
-  drop.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)shopeeSelectFile(f);});
-  $shopee('shopeeMain').addEventListener('click',handleShopeeMainClick);
-  $shopee('shopeeClear').addEventListener('click',shopeeClear);
-})();
-
-/* ============ VOLUMES ============ */
-const volState={selected:null,labels:[],pdfjsModule:null,cfg:{outputMode:'blank'}};
-async function loadVolPdfJsModule(){
-  if(volState.pdfjsModule)return volState.pdfjsModule;
-  const pdfjs=await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
-  volState.pdfjsModule=pdfjs;return pdfjs;
-}
-window.ensureVolumesLibs=async function(){try{await loadVolPdfJsModule();}catch(e){console.warn('Volumes: pdf.js falhou',e);}};
-const $vol=id=>document.getElementById(id);
-function volBox(c,x,y,cols,rows){return{x:Math.floor(c.width*x/cols),y:Math.floor(c.height*y/rows),w:Math.floor(c.width*(x+1)/cols)-Math.floor(c.width*x/cols),h:Math.floor(c.height*(y+1)/rows)-Math.floor(c.height*y/rows)};}
-function volCrop(src,b,trim=true){
-  const s=src.getContext('2d');const d=s.getImageData(b.x,b.y,b.w,b.h).data;
-  let minX=b.w,minY=b.h,maxX=-1,maxY=-1,ink=0;
-  for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){const k=(y*b.w+x)*4,v=(d[k]+d[k+1]+d[k+2])/3;if(v<245){ink++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}}
-  if(maxX<0)return null;
-  const ratio=ink/(b.w*b.h);
-  if(!trim)return{canvas:src,ink:ratio};
-  const p=Math.max(4,Math.round(Math.min(b.w,b.h)*0.012));
-  minX=Math.max(0,minX-p);minY=Math.max(0,minY-p);maxX=Math.min(b.w-1,maxX+p);maxY=Math.min(b.h-1,maxY+p);
-  const o=document.createElement('canvas');o.width=maxX-minX+1;o.height=maxY-minY+1;
-  o.getContext('2d').drawImage(src,b.x+minX,b.y+minY,o.width,o.height,0,0,o.width,o.height);
-  return{canvas:o,ink:ratio};
-}
-function volGridFor(c){
-  const val=$vol('volLayout').value;
-  if(val!=='auto'){const[a,b]=val.split('x').map(Number);return{cols:a,rows:b};}
-  const tests=[{cols:3,rows:1},{cols:2,rows:2},{cols:1,rows:2},{cols:2,rows:1},{cols:1,rows:1}];
-  let best=tests[0],score=-1;
-  for(const t of tests){
-    let sc=0;
-    for(let r=0;r<t.rows;r++)for(let x=0;x<t.cols;x++){
-      const q=volCrop(c,volBox(c,x,r,t.cols,t.rows),false);
-      sc+=q?Math.min(q.ink,0.2):0;
-    }
-    if(sc>score){score=sc;best=t;}
-  }
-  return best;
-}
-async function volPreparePdf(){
-  const p=await loadVolPdfJsModule();
-  const data=await volState.selected.arrayBuffer();
-  const doc=await p.getDocument({data}).promise;
-  volState.labels=[];
-  for(let i=1;i<=doc.numPages;i++){
-    const page=await doc.getPage(i);
-    const v=page.getViewport({scale:2.5});
-    const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
-    await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
-    const g=volGridFor(c);
-    for(let r=0;r<g.rows;r++)for(let x=0;x<g.cols;x++){
-      const q=volCrop(c,volBox(c,x,r,g.cols,g.rows));
-      if(q&&q.ink>0.012)volState.labels.push(q.canvas);
-    }
-  }
-}
-function volRenderLabels(){
-  const pv=$vol('volPreviews');pv.innerHTML='';
-  volState.labels.forEach((c,i)=>{
-    const d=document.createElement('div');d.className='vol-item';
-    d.innerHTML=`<img src="${c.toDataURL('image/png')}" alt="Etiqueta ${i+1}">
-      <label><input type="checkbox" class="vol-sel" data-i="${i}" checked> Etiqueta ${i+1}</label>`;
-    pv.appendChild(d);
-  });
-  $vol('volStatus').textContent=`${volState.labels.length} etiqueta(s) preparada(s).`;
-  $vol('volAll').disabled=!volState.labels.length;
-  updateVolMainButton();
-}
-async function volAutoPrepare(){
-  if(!volState.selected)return;
-  $vol('volStatus').textContent='Processando…';
-  try{await volPreparePdf();volRenderLabels();}
-  catch(e){console.error(e);$vol('volStatus').textContent='Erro: '+e.message;}
-}
-function volSelectedLabels(){return[...document.querySelectorAll('.vol-sel:checked')].map(x=>volState.labels[+x.dataset.i]);}
-function getVolOutputMode(){return volState.cfg.outputMode||'blank';}
-function updateVolMainButton(){
-  const btn=document.getElementById('volMain');if(!btn)return;
-  btn.textContent=OUTPUT_LABELS[getVolOutputMode()]||'Imprimir';
-  btn.disabled=volState.labels.length===0;
-}
-function handleVolMainClick(){
-  const mode=getVolOutputMode();
-  if(mode==='download')return volDownload();
-  if(mode==='app')return volPrintFromApp();
-  return volPrint();
-}
-function volPrint(){
-  const ls=volSelectedLabels();const w=+$vol('volW').value,h=+$vol('volH').value;
-  if(!ls.length)return;
-  const win=window.open('','_blank');
-  if(!win){alert('Permita pop-ups para imprimir.');return;}
-  win.document.write(`<html><head><title>Etiquetas de Volume</title>
-    <style>@page{size:${w}mm ${h}mm;margin:0}html,body{margin:0;padding:0}
-    img{width:${w}mm;height:${h}mm;display:block;page-break-after:always}</style>
-    </head><body></body></html>`);
-  ls.forEach(c=>{const im=win.document.createElement('img');im.src=c.toDataURL('image/png');win.document.body.appendChild(im);});
-  win.document.close();
-  setTimeout(()=>{win.focus();win.print();},500);
-}
-function volPrintFromApp(){
-  const ls=volSelectedLabels();
-  if(!ls.length)return;
-  const w=+$vol('volW').value,h=+$vol('volH').value;
-  const container=document.createElement('div');
-  container.id='appPrintContainer';
-  container.style.cssText=`--app-print-w:${w}mm;--app-print-h:${h}mm;`;
-  const style=document.createElement('style');
-  style.textContent=`@media print{@page{size:${w}mm ${h}mm;margin:0;}}`;
-  container.appendChild(style);
-  ls.forEach(c=>{const img=document.createElement('img');img.src=c.toDataURL('image/png');container.appendChild(img);});
-  document.body.appendChild(container);
-  document.body.classList.remove('print-errors','mask-print-errors','printing-labels');
-  document.body.classList.add('printing-labels');
-  installAppPrintCleanup();
-  window.print();
-}
-function volDownload(){
-  const ls=volSelectedLabels();if(!ls.length)return;
-  if(typeof window.jspdf==='undefined'){alert('jsPDF ainda carregando.');return;}
-  const{jsPDF}=window.jspdf;
-  const w=+$vol('volW').value,h=+$vol('volH').value;
-  const o=h>=w?'portrait':'landscape';
-  const doc=new jsPDF({orientation:o,unit:'mm',format:[w,h],compress:true});
-  ls.forEach((c,i)=>{
-    if(i)doc.addPage([w,h],o);
-    doc.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',0,0,w,h);
-  });
-  doc.save('etiquetas_volumes_10x15.pdf');
-}
-(function initVolumes(){
-  const drop=$vol('volDrop'),file=$vol('volFile');
-  if(!drop||!file)return;
-  function choose(f){
-    if(!f)return;
-    if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){$vol('volStatus').textContent='Selecione um PDF.';return;}
-    volState.selected=f;volState.labels=[];
-    $vol('volPreviews').innerHTML='';
-    $vol('volAll').disabled=true;
-    updateVolMainButton();
-    $vol('volStatus').textContent=`Arquivo: ${f.name} — preparando etiquetas…`;
-    volAutoPrepare();
-  }
-  drop.addEventListener('click',()=>file.click());
-  file.addEventListener('change',()=>file.files[0]&&choose(file.files[0]));
-  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('bg-slate-200');}));
-  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('bg-slate-200');}));
-  drop.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)choose(f);});
-  $vol('volAll').addEventListener('click',()=>{document.querySelectorAll('.vol-sel').forEach(x=>x.checked=true);});
-  $vol('volMain').addEventListener('click',handleVolMainClick);
-  $vol('volClear').addEventListener('click',()=>{
-    volState.selected=null;volState.labels=[];file.value='';
-    $vol('volPreviews').innerHTML='';
-    $vol('volAll').disabled=true;
-    updateVolMainButton();
-    $vol('volStatus').textContent='Nenhum arquivo selecionado.';
-  });
-})();
-
-/* ============ UNIFICADOR ============ */
-let uniOutputMode='download';
-const unificadorLibs={loaded:false,loading:null};
-function loadScriptOnce(url){
-  return new Promise((resolve,reject)=>{
-    const existing=document.querySelector(`script[src="${url}"]`);
-    if(existing){
-      if(existing.dataset.loaded==='1')return resolve();
-      existing.addEventListener('load',()=>resolve());
-      existing.addEventListener('error',()=>reject(new Error('Falha: '+url)));
-      return;
-    }
-    const s=document.createElement('script');
-    s.src=url;s.onload=()=>{s.dataset.loaded='1';resolve();};s.onerror=()=>reject(new Error('Falha: '+url));
-    document.head.appendChild(s);
-  });
-}
-window.ensureUnificadorLibs=async function(){
-  if(unificadorLibs.loaded)return;
-  if(unificadorLibs.loading)return unificadorLibs.loading;
-  const loader=document.getElementById('uniLoadingLibs');
-  if(loader)loader.style.display='flex';
-  unificadorLibs.loading=(async()=>{
-    await loadScriptOnce('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
-    await loadScriptOnce('https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js');
-    await loadScriptOnce('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
-    if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';}
-    unificadorLibs.loaded=true;
-  })();
-  try{await unificadorLibs.loading;}
-  finally{if(loader)loader.style.display='none';}
-  return unificadorLibs.loading;
-};
-const UNI={LINE_GAP:3,BORDER_WIDTH:0.5,PAD_MM:0.4,GAP_MM:0.6,MIN_DANFE_MM:28,MAX_DANFE_RATIO:0.42};
-const UNI_RE_NUM_SERIE=/N[uú]mero\s*:?\s*([\d.,]+)\s*\/\s*S[eé]rie\s*:?\s*([A-Za-z0-9-]+)/i;
-const UNI_RE_NUM=/N[uú]mero\s*:?\s*([\d.,]+)/i;
-const UNI_RE_NF=/\bNF\s*:?\s*([\d.,]+)/i;
-const UNI_RE_EMISSAO=/Emiss[aã]o\s*:?\s*(\d{2}\/\d{2}\/\d{4})/i;
-function uniMmToPt(mm){return Number(mm)*72/25.4;}
-function uniOnlyDigits(v){const d=String(v).replace(/\D/g,'');return d||null;}
-function uniFindChave(text){
-  let m=text.match(/(?<!\d)\d{44}(?!\d)/);
-  if(m)return m[0];
-  const joined=text.replace(/(?<=\d)[\s.\-]+(?=\d)/g,'');
-  m=joined.match(/(?<!\d)\d{44}(?!\d)/);
-  return m?m[0]:null;
-}
-function uniExtractInvoiceData(raw){
-  const t=String(raw||'').replace(/\s+/g,' ').trim();
-  let numero=null,serie=null;let m=t.match(UNI_RE_NUM_SERIE);
-  if(m){numero=uniOnlyDigits(m[1]);serie=m[2].trim();}
-  else if((m=t.match(UNI_RE_NUM)))numero=uniOnlyDigits(m[1]);
-  else if((m=t.match(UNI_RE_NF)))numero=uniOnlyDigits(m[1]);
-  const me=t.match(UNI_RE_EMISSAO);
-  return{numero,serie,chave:uniFindChave(t),emissao:me?me[1]:null};
-}
-async function uniGenerateBarcodePNG(chave){
-  if(typeof JsBarcode==='undefined')return null;
-  if(!chave||chave.length!==44)return null;
-  try{
-    const canvas=document.createElement('canvas');
-    JsBarcode(canvas,chave,{format:'CODE128C',width:2,height:60,displayValue:false,margin:0,background:'#ffffff',lineColor:'#000000'});
-    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
-    if(!blob)return null;
-    return await blob.arrayBuffer();
-  }catch(err){return null;}
-}
-async function uniRenderPageToCanvas(jsDoc,pageNumber,scale){
-  const page=await jsDoc.getPage(pageNumber);
-  const vp=page.getViewport({scale:scale||3});
-  const canvas=document.createElement('canvas');
-  canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
-  await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
-  return canvas;
-}
-async function uniCanvasToPngBytes(canvas){const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));return await blob.arrayBuffer();}
-async function uniReadPageLayout(doc,pageNumber){
-  const page=await doc.getPage(pageNumber);
-  const vp=page.getViewport({scale:1});
-  const content=await page.getTextContent();
-  const items=[];
-  for(const item of content.items){
-    if(typeof item.str!=='string'||!item.str.trim())continue;
-    const t=window.pdfjsLib.Util.transform(vp.transform,item.transform);
-    items.push({text:item.str,x:t[4],y:vp.height-t[5],height:item.height||0});
-  }
-  return{items,text:items.map(i=>i.text).join(' '),width:vp.width,height:vp.height,rotation:page.rotate||0,view:page.view};
-}
-function uniDrawInfoBlockInRect(page,data,fontRegular,fontBold,barcodeImage,rectX,rectY,rectW,rectH){
-  const rgb=window.PDFLib.rgb;const U=UNI;
-  const innerPadX=Math.min(rectW*0.045,rectH*0.30);
-  const innerPadY=Math.min(rectH*0.12,2);
-  const innerW=rectW-innerPadX*2;
-  const innerH=rectH-innerPadY*2;
-  const sizeHeader=Math.max(4.5,Math.min(9,innerH*0.22));
-  const sizeNF=Math.max(4,Math.min(8,innerH*0.18));
-  const sizeChave=Math.max(3,Math.min(5.5,innerH*0.13));
-  const lineGap=Math.max(0.5,innerH*0.035);
-  const sections=[];
-  sections.push({type:'text',text:'DANFE SIMPLIFICADA - ETIQUETA',size:sizeHeader,font:fontBold});
-  const parts=[];
-  if(data.numero)parts.push('NF nº '+data.numero);
-  if(data.serie)parts.push('Série '+data.serie);
-  if(data.emissao)parts.push('Emissão: '+data.emissao);
-  if(parts.length)sections.push({type:'text',text:parts.join('  ·  '),size:sizeNF,font:fontBold});
-  let barcodeSlot=null;
-  if(barcodeImage){barcodeSlot={type:'barcode',img:barcodeImage,width:innerW,height:innerW*(barcodeImage.height/barcodeImage.width)};sections.push(barcodeSlot);}
-  if(data.chave)sections.push({type:'text',text:data.chave,size:sizeChave,font:fontRegular});
-  else if(!barcodeImage)sections.push({type:'text',text:'Chave de acesso não localizada',size:sizeChave,font:fontRegular});
-  for(const s of sections){if(s.type!=='text')continue;const w=s.font.widthOfTextAtSize(s.text,s.size);if(w>innerW)s.size*=(innerW/w);}
-  const measure=()=>{let h=0;for(let i=0;i<sections.length;i++){const s=sections[i];h+=(s.type==='barcode')?s.height:s.size*1.20;if(i<sections.length-1)h+=lineGap;}return h;};
-  let contentH=measure();
-  if(contentH>innerH&&barcodeSlot){
-    const nonBarcode=contentH-barcodeSlot.height;
-    const allowed=innerH-nonBarcode;
-    const newH=Math.max(innerH*0.18,allowed);
-    const ratio=barcodeImage.width/barcodeImage.height;
-    barcodeSlot.height=newH;barcodeSlot.width=newH*ratio;contentH=measure();
-  }
-  if(contentH>innerH&&contentH>0){const s=innerH/contentH;for(const sec of sections){if(sec.type==='text')sec.size*=s;else sec.height*=s;}contentH=measure();}
-  page.drawRectangle({x:rectX,y:rectY,width:rectW,height:rectH,borderColor:rgb(0,0,0),borderWidth:U.BORDER_WIDTH,color:undefined});
-  const centerX=rectX+rectW/2;
-  const startY=rectY+rectH-(rectH-contentH)/2;
-  let cursor=startY;
-  for(const sec of sections){
-    if(sec.type==='text'){
-      const w=sec.font.widthOfTextAtSize(sec.text,sec.size);
-      page.drawText(sec.text,{x:centerX-w/2,y:cursor-sec.size,size:sec.size,font:sec.font,color:rgb(0,0,0)});
-      cursor-=sec.size*1.20+lineGap;
-    }else{
-      page.drawImage(sec.img,{x:centerX-sec.width/2,y:cursor-sec.height,width:sec.width,height:sec.height});
-      cursor-=sec.height+lineGap;
-    }
-  }
-}
-async function uniBuildUnifiedPdf(file,options){
-  const{PDFDocument,StandardFonts}=window.PDFLib;
-  const keepSecond=!!(options&&options.keepSecondPage);
-  const targetWmm=Math.max(20,Number(options&&options.widthMm)||100);
-  const targetHmm=Math.max(20,Number(options&&options.heightMm)||150);
-  const targetW=uniMmToPt(targetWmm);
-  const targetH=uniMmToPt(targetHmm);
-  const buffer=await file.arrayBuffer();
-  const bytes=new Uint8Array(buffer);
-  const srcDoc=await PDFDocument.load(bytes,{ignoreEncryption:true});
-  const jsDoc=await window.pdfjsLib.getDocument({data:bytes.slice()}).promise;
-  const totalPages=srcDoc.getPageCount();
-  const outDoc=await PDFDocument.create();
-  const fR=await outDoc.embedFont(StandardFonts.Helvetica);
-  const fB=await outDoc.embedFont(StandardFonts.HelveticaBold);
-  const summary={totalPages,sales:0,withKey:0,withoutKey:0,items:[]};
-  const pad=uniMmToPt(UNI.PAD_MM);
-  const gap=uniMmToPt(UNI.GAP_MM);
-  const estDanfeW=targetW-pad*2;
-  const naturalBarH=estDanfeW/9.23;
-  const minDanfeHmm=(naturalBarH*25.4/72)+14;
-  const minDanfeH=uniMmToPt(Math.max(UNI.MIN_DANFE_MM,minDanfeHmm));
-  const maxDanfeH=targetH*UNI.MAX_DANFE_RATIO;
-  for(let i=0;i<totalPages;i+=2){
-    const firstIdx=i,secondIdx=i+1;
-    const layoutA=await uniReadPageLayout(jsDoc,firstIdx+1);
-    const data=uniExtractInvoiceData(layoutA.text);
-    let originPage=firstIdx+1;
-    if((!data.chave||!data.numero||!data.emissao)&&secondIdx<totalPages){
-      const layoutB=await uniReadPageLayout(jsDoc,secondIdx+1);
-      const dataB=uniExtractInvoiceData(layoutB.text);
-      if(dataB.chave||dataB.numero||dataB.emissao){
-        if(!data.numero&&dataB.numero)data.numero=dataB.numero;
-        if(!data.serie&&dataB.serie)data.serie=dataB.serie;
-        if(!data.chave&&dataB.chave)data.chave=dataB.chave;
-        if(!data.emissao&&dataB.emissao)data.emissao=dataB.emissao;
-        originPage=secondIdx+1;
-      }
-    }
-    let barcodeImage=null;
-    if(data.chave){
-      const pngBytes=await uniGenerateBarcodePNG(data.chave);
-      if(pngBytes){try{barcodeImage=await outDoc.embedPng(pngBytes);}catch(err){}}
-    }
-    const canvas=await uniRenderPageToCanvas(jsDoc,firstIdx+1,3);
-    const labelPng=await uniCanvasToPngBytes(canvas);
-    const labelImg=await outDoc.embedPng(labelPng);
-    const availW=targetW-pad*2;
-    const availH=targetH-pad*2;
-    const aspect=canvas.width/canvas.height;
-    let shipW=availW;
-    let shipH=shipW/aspect;
-    let danfeH=availH-shipH-gap;
-    if(danfeH>maxDanfeH)danfeH=maxDanfeH;
-    if(danfeH<minDanfeH){
-      danfeH=minDanfeH;
-      shipH=availH-danfeH-gap;
-      if(shipH<0)shipH=availH*0.55;
-      shipW=shipH*aspect;
-      if(shipW>availW){shipW=availW;shipH=shipW/aspect;danfeH=Math.min(maxDanfeH,availH-shipH-gap);}
-    }
-    const newPage=outDoc.addPage([targetW,targetH]);
-    const shipX=(targetW-shipW)/2;
-    const shipY=targetH-pad-shipH;
-    newPage.drawImage(labelImg,{x:shipX,y:shipY,width:shipW,height:shipH});
-    const danfeW=shipW;
-    const danfeX=(targetW-danfeW)/2;
-    const danfeY=pad;
-    try{uniDrawInfoBlockInRect(newPage,data,fR,fB,barcodeImage,danfeX,danfeY,danfeW,danfeH);}catch(err){}
-    summary.sales++;
-    if(data.chave)summary.withKey++;else summary.withoutKey++;
-    summary.items.push({numero:data.numero,serie:data.serie,chave:data.chave,emissao:data.emissao,originPage});
-    if(keepSecond&&secondIdx<totalPages){
-      const canvas2=await uniRenderPageToCanvas(jsDoc,secondIdx+1,3);
-      const png2=await uniCanvasToPngBytes(canvas2);
-      const img2=await outDoc.embedPng(png2);
-      const p2=outDoc.addPage([targetW,targetH]);
-      const r2=canvas2.width/canvas2.height;
-      let dW2=availW;
-      let dH2=dW2/r2;
-      if(dH2>availH){dH2=availH;dW2=dH2*r2;}
-      p2.drawImage(img2,{x:(targetW-dW2)/2,y:(targetH-dH2)/2,width:dW2,height:dH2});
-    }
-  }
-  const outBytes=await outDoc.save();
-  return{blob:new Blob([outBytes],{type:'application/pdf'}),summary};
-}
-const uniEls={
-  input:document.getElementById('uniFileInput'),
-  dropzone:document.getElementById('uniDropzone'),
-  results:document.getElementById('uniResults'),
-  keepSecond:document.getElementById('uniKeepSecond'),
-  width:document.getElementById('uniW'),
-  height:document.getElementById('uniH')
-};
-const UNI_CFG_KEY='mag_uni_cfg';
-(function restoreUniCfg(){
-  try{
-    const raw=localStorage.getItem(UNI_CFG_KEY);
-    if(!raw)return;
-    const cfg=JSON.parse(raw);
-    if(uniEls.width&&cfg.widthMm)uniEls.width.value=cfg.widthMm;
-    if(uniEls.height&&cfg.heightMm)uniEls.height.value=cfg.heightMm;
-    if(uniEls.keepSecond&&typeof cfg.keepSecond==='boolean')uniEls.keepSecond.checked=cfg.keepSecond;
-    if(cfg.outputMode)uniOutputMode=cfg.outputMode;
-  }catch(e){}
-})();
-function saveUniCfg(){
-  try{
-    localStorage.setItem(UNI_CFG_KEY,JSON.stringify({
-      widthMm:Number(uniEls.width&&uniEls.width.value)||100,
-      heightMm:Number(uniEls.height&&uniEls.height.value)||150,
-      keepSecond:!!(uniEls.keepSecond&&uniEls.keepSecond.checked),
-      outputMode:uniOutputMode
-    }));
-  }catch(e){}
-}
-if(uniEls.width)uniEls.width.addEventListener('change',saveUniCfg);
-if(uniEls.height)uniEls.height.addEventListener('change',saveUniCfg);
-if(uniEls.keepSecond)uniEls.keepSecond.addEventListener('change',saveUniCfg);
-const uniOutputs=[];
-if(uniEls.input&&uniEls.dropzone){
-  uniEls.input.addEventListener('change',e=>{uniHandleFiles(e.target.files);uniEls.input.value='';});
-  ['dragenter','dragover'].forEach(ev=>uniEls.dropzone.addEventListener(ev,e=>{e.preventDefault();uniEls.dropzone.classList.add('is-over');}));
-  ['dragleave','drop'].forEach(ev=>uniEls.dropzone.addEventListener(ev,e=>{e.preventDefault();uniEls.dropzone.classList.remove('is-over');}));
-  uniEls.dropzone.addEventListener('drop',e=>{
-    if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)uniHandleFiles(e.dataTransfer.files);
-  });
-}
-async function uniHandleFiles(fileList){
-  const files=Array.from(fileList).filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name));
-  if(!files.length){alert('Nenhum PDF válido.');return;}
-  try{await window.ensureUnificadorLibs();}
-  catch(e){alert('Falha ao carregar bibliotecas do Unificador.\n\n'+e.message);return;}
-  const widthMm=Number(uniEls.width&&uniEls.width.value)||100;
-  const heightMm=Number(uniEls.height&&uniEls.height.value)||150;
-  const keepSecond=!!(uniEls.keepSecond&&uniEls.keepSecond.checked);
-  uniEls.results.innerHTML='';
-  uniOutputs.length=0;
-  for(const file of files){
-    const card=uniCreateCard(file.name);
-    uniEls.results.appendChild(card.el);
-    card.setBusy();
-    try{
-      const{blob,summary}=await uniBuildUnifiedPdf(file,{keepSecondPage:keepSecond,widthMm,heightMm});
-      const outName=file.name.replace(/\.pdf$/i,'')+'_unificado.pdf';
-      const url=URL.createObjectURL(blob);
-      uniOutputs.push({name:outName,url,blob});
-      card.setDone(outName,url,summary);
-    }catch(err){console.error(err);card.setError(err);}
-  }
-  uniRenderDownloadAll();
-}
-function uniCreateCard(fileName){
-  const el=document.createElement('article');el.className='uni-result-card';
-  const head=document.createElement('div');head.className='uni-result-head';
-  const name=document.createElement('div');name.className='uni-result-name';name.textContent=fileName;
-  const badge=document.createElement('span');badge.className='uni-badge busy';badge.textContent='Processando';
-  const spinner=document.createElement('span');spinner.className='uni-spinner';
-  head.append(name,badge,spinner);
-  const meta=document.createElement('div');meta.className='uni-result-meta';
-  const actions=document.createElement('div');actions.className='uni-actions';
-  el.append(head,meta,actions);
-  return{
-    el,
-    setBusy(){badge.className='uni-badge busy';badge.textContent='Processando';spinner.style.display='';},
-    setDone(outName,url,summary){
-      spinner.style.display='none';
-      badge.className='uni-badge ok';badge.textContent='Pronto';
-      meta.replaceChildren();
-      const found=summary.items.filter(i=>i.chave).length;
-      const missing=summary.items.length-found;
-      meta.append(
-        uniRow('Vendas detectadas',String(summary.sales)),
-        uniRow('Páginas de entrada',String(summary.totalPages)),
-        uniRow('Chaves localizadas',found+' de '+summary.items.length)
-      );
-      if(missing>0){
-        const w=document.createElement('div');w.className='uni-row';
-        w.innerHTML='<span class="uni-k"></span><span class="uni-v" style="color:var(--uni-err)">'+missing+' venda(s) sem chave legível</span>';
-        meta.append(w);
-      }
-      summary.items.forEach((item,idx)=>{
-        const parts=[];
-        parts.push(item.numero?('NF '+item.numero+(item.serie?'/'+item.serie:'')):'NF não encontrada');
-        parts.push(item.emissao?('Emissão '+item.emissao):'sem data');
-        parts.push(item.chave||'chave não encontrada');
-        meta.append(uniRow('Venda '+(idx+1),parts.join('  ·  ')));
-      });
-      const link=document.createElement('a');
-      link.className='uni-btn primary';
-      link.href=url;
-      if(uniOutputMode==='download'){link.download=outName;link.textContent='Baixar PDF unificado';}
-      else{link.target='_blank';link.rel='noopener';link.textContent='Abrir PDF unificado';}
-      actions.replaceChildren(link);
-    },
-    setError(err){
-      spinner.style.display='none';
-      badge.className='uni-badge err';badge.textContent='Erro';
-      meta.replaceChildren();
-      const m=document.createElement('div');m.className='uni-row';
-      m.innerHTML='<span class="uni-k"></span><span class="uni-v" style="color:var(--uni-err)"></span>';
-      m.querySelector('.uni-v').textContent=(err&&err.message)||String(err);
-      meta.append(m);
-      actions.replaceChildren();
-    }
-  };
-}
-function uniRow(k,v){
-  const d=document.createElement('div');d.className='uni-row';
-  const ks=document.createElement('span');ks.className='uni-k';ks.textContent=k;
-  const vs=document.createElement('span');vs.className='uni-v';vs.textContent=v;
-  d.append(ks,vs);return d;
-}
-function uniRenderDownloadAll(){
-  document.querySelectorAll('.uni-download-all').forEach(n=>n.remove());
-  if(uniOutputs.length<2)return;
-  const bar=document.createElement('div');
-  bar.className='uni-result-card uni-download-all';
-  const head=document.createElement('div');head.className='uni-result-head';
-  const name=document.createElement('div');name.className='uni-result-name';
-  name.textContent=uniOutputs.length+' arquivos processados';
-  const actions=document.createElement('div');actions.className='uni-actions';
-  const btn=document.createElement('button');
-  btn.className='uni-btn ghost';
-  btn.textContent=uniOutputMode==='download'?'Baixar todos em um único PDF':'Abrir todos em um único PDF';
-  btn.addEventListener('click',async()=>{
-    btn.disabled=true;btn.textContent='Montando…';
-    try{
-      const merged=await uniMergeBlobs(uniOutputs.map(o=>o.blob));
-      const url=URL.createObjectURL(merged);
-      if(uniOutputMode==='download'){const a=document.createElement('a');a.href=url;a.download='notas_unificadas.pdf';a.click();}
-      else{window.open(url,'_blank');}
-      setTimeout(()=>URL.revokeObjectURL(url),120000);
-    }catch(err){alert('Falha ao juntar: '+err.message);}
-    finally{btn.disabled=false;btn.textContent=uniOutputMode==='download'?'Baixar todos em um único PDF':'Abrir todos em um único PDF';}
-  });
-  actions.append(btn);head.append(name,actions);bar.append(head);
-  uniEls.results.prepend(bar);
-}
-async function uniMergeBlobs(blobs){
-  const{PDFDocument}=window.PDFLib;
-  const out=await PDFDocument.create();
-  for(const blob of blobs){
-    const b=new Uint8Array(await blob.arrayBuffer());
-    const d=await PDFDocument.load(b,{ignoreEncryption:true});
-    const pages=await out.copyPages(d,d.getPageIndices());
-    pages.forEach(p=>out.addPage(p));
-  }
-  const bytes=await out.save();
-  return new Blob([bytes],{type:'application/pdf'});
 }
   </script>
 </body>
