@@ -99,6 +99,23 @@ Depois acesse `http://localhost:8080/Gerador-de-etiqueta-pwa/` (ajuste o caminho
 
 Este projeto está licenciado sob a licença disponível no arquivo [LICENSE](LICENSE). Consulte o arquivo para mais detalhes.
 
+### Licenças de terceiros
+
+Este projeto utiliza bibliotecas de código aberto. Os avisos de copyright e os
+textos completos das licenças estão disponíveis no arquivo
+[THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md), em conformidade com os termos
+de cada licença.
+
+| Biblioteca | Licença | Copyright |
+|------------|---------|-----------|
+| [Tailwind CSS](https://tailwindcss.com) | MIT | © Tailwind Labs, Inc. |
+| [jsPDF](https://github.com/parallax/jsPDF) | MIT | © 2010-2023 James Hall, Lukas Hollaender, Martin Peterke |
+
+> **Nota:** a licença MIT exige que o aviso de copyright e a permissão sejam
+> incluídos em todas as cópias ou partes substanciais do software. Por isso, o
+> texto completo de cada licença é mantido no arquivo
+> `THIRD-PARTY-LICENSES.md` na raiz do repositório.
+
 ## 👤 Autor
 
 - **Igor H. Silva** — [@igorhsilva2105](https://github.com/igorhsilva2105)
