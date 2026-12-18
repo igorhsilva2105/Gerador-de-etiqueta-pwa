@@ -1,6 +1,6 @@
 # Gerador de Etiqueta PWA
 
-**Automatizador de Etiquetas 6×4 cm** — uma PWA (Progressive Web App) para gerar etiquetas de envio (Correios) a partir de XMLs de NF-e, com suporte a pareamento, unificação de volumes e outras ferramentas auxiliares.
+**Automatizador de Etiquetas** — uma PWA (Progressive Web App) para gerar etiquetas de envio (Correios) a partir de XMLs de NF-e, com suporte a pareamento, unificação de volumes e outras ferramentas auxiliares.
 
 [![PWA](https://img.shields.io/badge/PWA-ready-2563eb?logo=pwa&logoColor=white)](https://igorhsilva2105.github.io/Gerador-de-etiqueta-pwa/)
 [![Licença](https://img.shields.io/github/license/igorhsilva2105/Gerador-de-etiqueta-pwa)](LICENSE)
