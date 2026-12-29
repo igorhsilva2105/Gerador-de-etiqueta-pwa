@@ -41,6 +41,14 @@
     .label .meta .highlighted-rule { background-color:#ef4444 !important; color:#fff !important; padding:2px 4px; border-radius:3px; font-weight:bold; font-size:20px; }
 
     .tab-btn { padding:0.5rem 1rem; font-size:0.875rem; font-weight:500; color:#64748b; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer; border-radius:0.5rem 0.5rem 0 0; white-space:nowrap; }
+    /* barra de rolagem fina e discreta nas abas */
+    #toolTabs { scrollbar-width:thin; scrollbar-color:transparent transparent; scroll-behavior:smooth; padding-bottom:2px; }
+    #toolTabs:hover { scrollbar-color:#cbd5e1 transparent; }
+    #toolTabs::-webkit-scrollbar { height:6px; }
+    #toolTabs::-webkit-scrollbar-track { background:transparent; }
+    #toolTabs::-webkit-scrollbar-thumb { background:transparent; border-radius:9999px; }
+    #toolTabs:hover::-webkit-scrollbar-thumb { background:#cbd5e1; }
+    #toolTabs::-webkit-scrollbar-thumb:hover { background:#94a3b8; }
     .tab-btn:hover { color:#334155; background:#f1f5f9; }
     .tab-btn.active { color:#0f172a; border-bottom-color:#0f172a; font-weight:600; }
     .tab-panel.hidden { display:none; }
@@ -249,10 +257,10 @@
   <main class="max-w-6xl mx-auto p-4 space-y-6">
 
     <div id="tab-home" class="tab-panel hidden">
-      <h2 class="text-lg font-semibold">Ferramentas</h2>
+      <h2 class="text-lg font-semibold">Início</h2>
       <p class="text-sm text-slate-500 mb-4">Clique para abrir. Use a estrela para fixar na barra superior.</p>
-      <input id="toolSearch" type="search" placeholder="Buscar ferramenta" aria-label="Buscar ferramenta" class="w-full max-w-sm rounded-md border border-slate-300 p-2 text-sm mb-4" />
-      <div id="toolGrid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+      <input id="toolSearch" type="search" placeholder="Buscar" aria-label="Buscar" class="w-full max-w-sm rounded-md border border-slate-300 p-2 text-sm mb-4" />
+      <div id="toolGrid"></div>
     </div>
 
 <div id="toolPanels" style="display:contents"></div>
@@ -299,7 +307,7 @@ function setupSimpleCfgModal({modalId,openBtnId,cancelBtnId,saveBtnId,readFn,app
 }
 
 /* Registro das ferramentas: cada arquivo de tools/ chama MAG.tool() ao carregar */
-const MAG={tools:[],tool(def){
+const MAG={tools:[],auto:{},automation(id,def){this.auto[id]=def;},tool(def){
   const {badgeHtml,actionsHtml,panelHtml,modalsHtml,...info}=def;
   const add=(id,html)=>{if(html)document.getElementById(id).insertAdjacentHTML('beforeend',html);};
   add('toolBadges',badgeHtml);add('toolActions',actionsHtml);add('toolPanels',panelHtml);add('toolModals',modalsHtml);
@@ -323,6 +331,12 @@ if('serviceWorker'in navigator){
 (function initTabs(){
   /* As ferramentas vêm da pasta tools/ (lista em tools/tools.js) */
   const TOOLS=MAG.tools;
+  /* sessões do app: cada ferramenta/módulo declara a sua em "section" (padrão: tools) */
+  const SECTIONS=[
+    {id:'tools',icon:'🧰',name:'Ferramentas',sub:'Cada ferramenta funciona sozinha.'},
+    {id:'auto',icon:'🤖',name:'Automações',sub:'Ligam várias ferramentas: o resultado de uma vira a entrada da próxima.'}
+  ];
+  const secOf=t=>t.section||'tools';
   const KEY='mag_fav_tools';
   let favs=[],current='home';
   try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))favs=v;}catch(e){}
@@ -342,31 +356,45 @@ if('serviceWorker'in navigator){
   function renderTabs(){
     nav.replaceChildren(tab('home','🏠 Início'),
       ...TOOLS.filter(t=>favs.includes(t.id)||t.id===current).map(t=>tab(t.id,t.icon+' '+t.name)));
+    /* mantém a aba atual visível quando há muitas */
+    const ativa=nav.querySelector('.active');
+    if(ativa)ativa.scrollIntoView({block:'nearest',inline:'nearest'});
   }
+  function cartao(t){
+    const card=el('div','relative bg-white border border-slate-200 rounded-xl hover:border-slate-400');
+    const open=el('button','block w-full h-full text-left p-4 pr-12 rounded-xl');
+    open.type='button';
+    open.append(el('div','text-2xl mb-2',t.icon),el('div','font-semibold',t.name),el('div','text-sm text-slate-500 mt-1',t.desc));
+    open.addEventListener('click',()=>switchTab(t.id));
+    const on=favs.includes(t.id);
+    const star=el('button','absolute top-2 right-2 w-9 h-9 rounded-lg text-xl hover:bg-slate-100 '+(on?'text-amber-500':'text-slate-400'),on?'★':'☆');
+    star.type='button';
+    star.title=on?'Desafixar da barra':'Fixar na barra';
+    star.setAttribute('aria-label',star.title+': '+t.name);
+    star.setAttribute('aria-pressed',on);
+    star.addEventListener('click',()=>{
+      favs=on?favs.filter(f=>f!==t.id):[...favs,t.id];
+      try{localStorage.setItem(KEY,JSON.stringify(favs));}catch(e){}
+      renderTabs();renderGrid();
+    });
+    card.append(open,star);
+    return card;
+  }
+  /* início: um bloco por sessão (blocos sem resultado na busca somem) */
   function renderGrid(){
     const q=search.value.trim().toLowerCase();
-    const list=TOOLS.filter(t=>(t.name+' '+t.desc).toLowerCase().includes(q));
-    grid.replaceChildren(...list.map(t=>{
-      const card=el('div','relative bg-white border border-slate-200 rounded-xl hover:border-slate-400');
-      const open=el('button','block w-full h-full text-left p-4 pr-12 rounded-xl');
-      open.type='button';
-      open.append(el('div','text-2xl mb-2',t.icon),el('div','font-semibold',t.name),el('div','text-sm text-slate-500 mt-1',t.desc));
-      open.addEventListener('click',()=>switchTab(t.id));
-      const on=favs.includes(t.id);
-      const star=el('button','absolute top-2 right-2 w-9 h-9 rounded-lg text-xl hover:bg-slate-100 '+(on?'text-amber-500':'text-slate-400'),on?'★':'☆');
-      star.type='button';
-      star.title=on?'Desafixar da barra':'Fixar na barra';
-      star.setAttribute('aria-label',star.title+': '+t.name);
-      star.setAttribute('aria-pressed',on);
-      star.addEventListener('click',()=>{
-        favs=on?favs.filter(f=>f!==t.id):[...favs,t.id];
-        try{localStorage.setItem(KEY,JSON.stringify(favs));}catch(e){}
-        renderTabs();renderGrid();
-      });
-      card.append(open,star);
-      return card;
-    }));
-    if(!list.length)grid.append(el('p','text-sm text-slate-500','Nenhuma ferramenta encontrada.'));
+    const blocos=SECTIONS.map(S=>{
+      const list=TOOLS.filter(t=>secOf(t)===S.id&&(t.name+' '+t.desc).toLowerCase().includes(q));
+      if(!list.length)return null;
+      const b=el('section','mb-8');
+      const h=el('div','mb-3');
+      h.append(el('h3','text-base font-semibold',S.icon+' '+S.name),el('p','text-sm text-slate-500',S.sub));
+      const g=el('div','grid gap-3 sm:grid-cols-2 lg:grid-cols-3');
+      g.append(...list.map(cartao));
+      b.append(h,g);return b;
+    }).filter(Boolean);
+    grid.replaceChildren(...blocos);
+    if(!blocos.length)grid.append(el('p','text-sm text-slate-500','Nada encontrado.'));
   }
   function switchTab(name){
     current=name;
@@ -379,6 +407,10 @@ if('serviceWorker'in navigator){
     const tool=TOOLS.find(t=>t.id===name);
     if(tool&&tool.init&&!inited[name]){inited[name]=true;if(typeof window[tool.init]==='function')window[tool.init]();}
   }
+  /* a roda do mouse rola as abas na horizontal */
+  nav.addEventListener('wheel',e=>{
+    if(nav.scrollWidth>nav.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();nav.scrollLeft+=e.deltaY;}
+  },{passive:false});
   search.addEventListener('input',renderGrid);
   renderGrid();
   switchTab('home');
