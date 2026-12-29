@@ -481,3 +481,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   updateUniBadge();
 });
 
+
+/* Automação: PDFs de entrada -> um PDF unificado */
+MAG.automation('unificador',{
+  inputs:[{id:'pdf',label:'PDFs das etiquetas',kind:'pdf',multiple:true}],
+  outputs:[{id:'pdf',label:'PDF unificado',kind:'pdf'}],
+  async run({pdf}){
+    await uniHandleFiles(pdf);
+    const blobs=uniOutputs.map(o=>o.blob);
+    if(!blobs.length)throw new Error('Nenhum PDF foi unificado.');
+    const out=blobs.length===1?blobs[0]:await uniMergeBlobs(blobs);
+    return {pdf:new File([out],'etiquetas_unificadas.pdf',{type:'application/pdf'})};
+  }
+});

@@ -434,4 +434,49 @@ const SOURCE=[
     if(b.dataset.etq==='cfg')posicionarModal();
     alvo.click();
   }));
+
+  /* Automação: XMLs -> PDF das etiquetas (imagem fiel + texto invisível, para o Pareador ler a chave) */
+  async function pdfLib(){
+    if(window.PDFLib)return window.PDFLib;
+    await new Promise((ok,err)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=ok;s.onerror=()=>err(new Error('Falha ao carregar o pdf-lib'));document.head.appendChild(s);});
+    return window.PDFLib;
+  }
+  async function etiquetaParaPng(el,escala){
+    const d=el.ownerDocument,r=el.getBoundingClientRect(),W=Math.ceil(r.width),H=Math.ceil(r.height);
+    const cs=getComputedStyle?d.defaultView.getComputedStyle(d.documentElement):null;
+    const css=[...d.styleSheets].map(ss=>[...ss.cssRules].map(x=>x.cssText).join('')).join('').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const vars=['--w','--h'].map(v=>v+':'+cs.getPropertyValue(v)).join(';');
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="'+vars+'"><style>'+css+'</style>'+new XMLSerializer().serializeToString(el)+'</div></foreignObject></svg>';
+    const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    await img.decode();
+    const c=document.createElement('canvas');c.width=W*escala;c.height=H*escala;
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    const png=await new Promise(ok=>c.toBlob(ok,'image/png'));
+    return {png:new Uint8Array(await png.arrayBuffer()),W,H};
+  }
+  MAG.automation('etiquetamaior',{
+    inputs:[{id:'xml',label:'XMLs das NF-e',kind:'xml',multiple:true}],
+    outputs:[{id:'pdf',label:'PDF das etiquetas de NF',kind:'pdf'}],
+    async run({xml}){
+      await new Promise(r=>{frame.addEventListener('load',r,{once:true});window.ensureEtiquetaMaior();});
+      /* a aba pode estar oculta: mostra o quadro fora da tela só durante a conversão, para medir as etiquetas */
+      const painel=frame.closest('.tab-panel'),antes=[painel.className,painel.style.cssText];
+      painel.classList.remove('hidden');painel.style.cssText='position:fixed;left:-99999px;top:0;width:1000px';
+      try{
+      const w=frame.contentWindow,d=frame.contentDocument;
+      await w.load(xml);
+      const labels=[...d.querySelectorAll('.lb')];
+      if(!labels.length)throw new Error('Nenhuma etiqueta foi gerada a partir dos XMLs.');
+      const L=await pdfLib(),doc=await L.PDFDocument.create(),fonte=await doc.embedFont(L.StandardFonts.Helvetica);
+      for(const el of labels){
+        const {png,W,H}=await etiquetaParaPng(el,4);
+        const page=doc.addPage([W*0.75,H*0.75]);
+        page.drawImage(await doc.embedPng(png),{x:0,y:0,width:W*0.75,height:H*0.75});
+        const linhas=el.innerText.split('\n').map(t=>t.replace(/[^\x20-\x7E\u00A0-\u00FF]/g,'?').trim()).filter(Boolean);
+        linhas.forEach((t,k)=>page.drawText(t,{x:2,y:H*0.75-6-k*5,size:4,font:fonte,opacity:0}));
+      }
+      return {pdf:new File([await doc.save()],'etiquetas_nf.pdf',{type:'application/pdf'})};
+      }finally{painel.className=antes[0];painel.style.cssText=antes[1];}
+    }
+  });
 })();

@@ -7,4 +7,5 @@ window.MAG_TOOLS=[
   'etiquetamaior',
   'pareador',
   'proximos',
+  'automacoes',
 ];

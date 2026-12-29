@@ -346,4 +346,21 @@ const SOURCE=[
   }).observe(go,{attributes:true});
   dl.addEventListener('click',sair);
   document.getElementById('parClear').addEventListener('click',load);
+
+  /* Automação: envio + NF -> PDF pareado */
+  MAG.automation('pareador',{
+    inputs:[{id:'env',label:'Etiquetas de envio',kind:'pdf'},{id:'nf',label:'Etiquetas de NF',kind:'pdf'}],
+    outputs:[{id:'pdf',label:'PDF pareado',kind:'pdf'}],
+    async run({env,nf}){
+      await new Promise(r=>{frame.addEventListener('load',r,{once:true});load();});
+      const w=frame.contentWindow,d=frame.contentDocument,botao=d.getElementById('go');
+      /* recria os arquivos dentro do quadro: o pdf-lib de lá não aceita buffers de outra janela */
+      const doQuadro=async f=>new w.File([await f.arrayBuffer()],f.name,{type:'application/pdf'});
+      w.setFile('env',await doQuadro(env[0]));w.setFile('nf',await doQuadro(nf[0]));
+      aplicarOrdem();w.pdfBytes=null;botao.click();
+      while(botao.disabled)await new Promise(r=>setTimeout(r,100));
+      if(!w.pdfBytes)throw new Error((d.getElementById('out').innerText||'Nenhum par encontrado.').trim().slice(0,300));
+      return {pdf:new File([w.pdfBytes],'etiquetas_pareadas.pdf',{type:'application/pdf'})};
+    }
+  });
 })();
